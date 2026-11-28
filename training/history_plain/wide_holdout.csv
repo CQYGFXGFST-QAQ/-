@@ -1,0 +1,17 @@
+split,variant,width,height,layout,seed,side,turns,trials,area,opponent_area,deaths,opponent_deaths,closures,opponent_closures
+wide,overhead3,19,8,0,307,0,120,192,101,47,0,0,12,8
+wide,overhead3,19,8,0,307,1,120,192,101,47,0,0,12,8
+wide,overhead3,19,8,0,431,0,120,192,101,47,0,0,12,8
+wide,overhead3,19,8,0,431,1,120,192,101,47,0,0,12,8
+wide,overhead3,19,8,1,307,0,120,192,91,56,0,0,11,8
+wide,overhead3,19,8,1,307,1,120,192,42,106,0,0,10,10
+wide,overhead3,19,8,1,431,0,120,192,91,56,0,0,11,8
+wide,overhead3,19,8,1,431,1,120,192,42,106,0,0,10,10
+wide,overhead3,21,10,0,307,0,120,192,87,101,0,0,9,6
+wide,overhead3,21,10,0,307,1,120,192,87,101,0,0,9,6
+wide,overhead3,21,10,0,431,0,120,192,87,101,0,0,9,6
+wide,overhead3,21,10,0,431,1,120,192,87,101,0,0,9,6
+wide,overhead3,21,10,1,307,0,120,192,95,103,0,0,5,7
+wide,overhead3,21,10,1,307,1,120,192,95,103,0,0,5,7
+wide,overhead3,21,10,1,431,0,120,192,95,103,0,0,5,7
+wide,overhead3,21,10,1,431,1,120,192,95,103,0,0,5,7

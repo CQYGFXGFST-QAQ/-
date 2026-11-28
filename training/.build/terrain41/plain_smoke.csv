@@ -1,0 +1,3 @@
+seed,seat,layout,turns,result,score,opponent_score,kills,deaths,timeouts,errors,opponent_errors,forfeit,opponent_forfeit,max_ms
+29,0,plain,600,win,1024,522,1,0,0,0,0,False,False,6.63
+29,1,plain,600,win,930,495,1,0,0,0,0,False,False,5.13
