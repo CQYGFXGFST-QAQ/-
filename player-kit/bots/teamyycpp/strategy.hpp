@@ -289,3 +289,167 @@ private:
             }
         }
     }
+    // 对手在领地里可以绕回起点后从背后离开。补上这条保守下界（“无朝向限制的 BFS + 2”），
+    // 避免高估安全时间。
+    void compute_threat_(int start, int initial_direction, int* touch) {
+        compute_touch_(start, initial_direction, touch);
+        if (initial_direction >= 0) {
+            static int unrestricted_[CELLS];
+            compute_touch_(start, -1, unrestricted_);
+            for (int k = 0; k < CELLS; ++k) touch[k] = std::min(touch[k], 2 + unrestricted_[k]);
+        }
+    }
+    // 每回合刷新五张表：
+    //  - enemy_touch_      ：见 compute_threat_。
+    //  - existing_trail_   ：己方现有纸带，让续行与新圈共享同一套安全性判断。
+    //  - old_trail_deadline_：己方现有纸带中最早被对手碰到的时间。新圈的 deadline 从它起算，
+    //                         续走时不会忘掉旧带。
+    //  - enemy_home_turn_  ：对手领地中最早被对手自己碰到的回合 = 它最快能封口的回合。
+    //                         切带必须赶在这之前。
+    //  - home_turns_       ：从己方领地反向 BFS，穿过任何己方纸带的边都跳过，
+    //                         所以它表示“绕开自己纸带回家”的距离。
+    // 【移植差异】对手停机时，从它的校准区出发算威胁并整体加上剩余停机回合 restart_in，
+    // 避免把“停机中”的对手当成当前位置上的威胁（1.0 无停机，无此分支）。
+    void prepare_distances_() {
+        if (opp_alive_) {
+            compute_threat_(opp_cell_, opp_dir_, enemy_touch_);
+        } else {
+            compute_touch_(spawn_[opponent_], -1, enemy_touch_);
+            for (int k = 0; k < CELLS; ++k) {
+                if (enemy_touch_[k] < UNREACHABLE) enemy_touch_[k] += opp_restart_;
+            }
+        }
+        existing_trail_.clear();
+        old_trail_deadline_ = enemy_home_turn_ = UNREACHABLE;
+        int queue_[CELLS], begin = 0, end = 0;
+        std::fill(home_turns_, home_turns_ + CELLS, UNREACHABLE);
+        for (int cell = 0; cell < CELLS; ++cell) {
+            if (trail_[cell] == seat_) {
+                existing_trail_.push_back(cell);
+                old_trail_deadline_ = std::min(old_trail_deadline_, enemy_touch_[cell]);
+            }
+            if (owner_[cell] == opponent_) enemy_home_turn_ = std::min(enemy_home_turn_, enemy_touch_[cell]);
+            if (owner_[cell] == seat_ && terrain_[cell] != Wall && trail_[cell] != seat_) {
+                home_turns_[cell] = 0;
+                queue_[end++] = cell;
+            }
+        }
+        while (begin < end) {
+            const int cell = queue_[begin++];
+            for (const Incoming& edge : preds_[cell]) {
+                const Move step = moves_[edge.from][edge.direction];
+                if (home_turns_[edge.from] != UNREACHABLE || trail_[step.first] == seat_ ||
+                    trail_[edge.from] == seat_) continue;
+                home_turns_[edge.from] = home_turns_[cell] + 1;
+                queue_[end++] = edge.from;
+            }
+        }
+    }
+
+    // ================================================================ 真实收益：闭合评分
+    // 【移植差异】1.0 用行位图泛洪算“纸带 + 被围格”的加权面值；
+    // 真实引擎的计分是 face − edges//3，必须把“围住的面”换算成“分差变化”才能和实际结算一致。
+    // 做法与 teamyycpp 相同：临时把候选轮廓标进工作数组 → 调引擎同款 fill_cells 求闭合格
+    // → 用解析式增量 diff_after_fill_ 求投影分差。这样候选评分与裁判结算完全一致，
+    // 唯一的主观成分是敌方地的倍数 enemy_weight。
+    //
+    // 单格在“候选评分”里的价值：己方地、墙、敌方保护区都是 0；中立地按地形 1 或 3 分；
+    // 敌方地再乘 enemy_weight（取 2 时正好等于一次易手造成的实际分差：对方 -x，我方 +x）。
+    double score_of_cell_(int cell) const {
+        if (terrain_[cell] == Wall || owner_[cell] == seat_ || protected_[cell] == opponent_) return 0;
+        const double points = terrain_[cell] == Triple ? 3.0 : 1.0;
+        return owner_[cell] == opponent_ ? points * settings_.enemy_weight : points;
+    }
+    // 基线分差（每回合算一次）：face − edges//3，与引擎 territory_value 完全一致。
+    // 后面所有候选都基于这组数字做增量，省掉整盘重扫。
+    void score_baseline_() {
+        f0_ = e0_ = f1_ = e1_ = 0;
+        for (int k = 0; k < CELLS; ++k) {
+            const int o = owner_[k];
+            if (o != 0 && o != 1) continue;
+            const int v = terrain_[k] == Triple ? 3 : 1;
+            const int x = k % SIDE, y = k / SIDE;
+            int deg = 0;
+            if (y > 0 && owner_[k - SIDE] == o) ++deg;
+            if (y < SIDE - 1 && owner_[k + SIDE] == o) ++deg;
+            if (x > 0 && owner_[k - 1] == o) ++deg;
+            if (x < SIDE - 1 && owner_[k + 1] == o) ++deg;
+            if (o == 0) {
+                f0_ += v;
+                if (protected_[k] != 0) e0_ += 4 - deg;
+            } else {
+                f1_ += v;
+                if (protected_[k] != 1) e1_ += 4 - deg;
+            }
+        }
+        base_diff_ = (f0_ - e0_ / 3) - (f1_ - e1_ / 3);
+    }
+    // 解析式计算“把 got 闭合进我方领地后”的投影分差。
+    // 与“复制局面 → 改 owner → 两次全盘 score → 相减”完全等价，但只扫 got 的邻域，
+    // 单候选成本从 O(棋盘) 降到 O(轮廓长度)，这是本 bot 最重要的性能优化。
+    int diff_after_fill_(const std::vector<int>& got) {
+        const int s = seat_, o = 1 - s;
+        std::array<bool, CELLS> mark{};
+        for (int k : got) mark[k] = 1;
+        long long d_face_me = 0, d_edge_me = 0, d_face_opp = 0, d_edge_opp = 0;
+        for (int k : got) {
+            const int v = terrain_[k] == Triple ? 3 : 1;
+            d_face_me += v;
+            if (owner_[k] == s) continue;      // got 不含我方格（fill_cells 保证），防御式跳过
+            const int x = k % SIDE, y = k / SIDE;
+            int deg = 0;
+            if (y > 0) ++deg;
+            if (y < SIDE - 1) ++deg;
+            if (x > 0) ++deg;
+            if (x < SIDE - 1) ++deg;
+            const int voidn = 4 - deg;         // 贴地图边：边界外的“地墙”也算暴露边
+            d_edge_me += voidn;
+            if (y > 0) {
+                const int nk = k - SIDE, no = owner_[nk];
+                if (no != s && !mark[nk]) d_edge_me += 1;            // 新增我方边
+                if (no == s && protected_[nk] != s) d_edge_me -= 1;  // 与原我方格相邻的边消失
+            }
+            if (y < SIDE - 1) {
+                const int nk = k + SIDE, no = owner_[nk];
+                if (no != s && !mark[nk]) d_edge_me += 1;
+                if (no == s && protected_[nk] != s) d_edge_me -= 1;
+            }
+            if (x > 0) {
+                const int nk = k - 1, no = owner_[nk];
+                if (no != s && !mark[nk]) d_edge_me += 1;
+                if (no == s && protected_[nk] != s) d_edge_me -= 1;
+            }
+            if (x < SIDE - 1) {
+                const int nk = k + 1, no = owner_[nk];
+                if (no != s && !mark[nk]) d_edge_me += 1;
+                if (no == s && protected_[nk] != s) d_edge_me -= 1;
+            }
+            if (owner_[k] == o) {
+                d_face_opp -= v;
+                d_edge_opp -= voidn;           // 对手失去该边界边的贡献
+                if (y > 0) {
+                    const int nk = k - SIDE, no = owner_[nk];
+                    if (no == o && !mark[nk] && protected_[nk] != o) d_edge_opp += 1;  // 对手新增边
+                    if (no != o) d_edge_opp -= 1;                                      // 对手失去边
+                }
+                if (y < SIDE - 1) {
+                    const int nk = k + SIDE, no = owner_[nk];
+                    if (no == o && !mark[nk] && protected_[nk] != o) d_edge_opp += 1;
+                    if (no != o) d_edge_opp -= 1;
+                }
+                if (x > 0) {
+                    const int nk = k - 1, no = owner_[nk];
+                    if (no == o && !mark[nk] && protected_[nk] != o) d_edge_opp += 1;
+                    if (no != o) d_edge_opp -= 1;
+                }
+                if (x < SIDE - 1) {
+                    const int nk = k + 1, no = owner_[nk];
+                    if (no == o && !mark[nk] && protected_[nk] != o) d_edge_opp += 1;
+                    if (no != o) d_edge_opp -= 1;
+                }
+            }
+        }
+        const long long me_score = f0_ + d_face_me - (e0_ + d_edge_me) / 3;
+        const long long op_score = f1_ + d_face_opp - (e1_ + d_edge_opp) / 3;
+        return static_cast<int>(me_score - op_score);
+    }
