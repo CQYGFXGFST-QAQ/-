@@ -210,3 +210,138 @@
             }
         }
     }
+    // ================================================================ 规则形状圈：L 形与 U 形
+    // 先走 a 回合，再拐弯直走到封口（L 形）；或再拐回来（U 形，第三条边与第一条边反向）。
+    // a 从 1 到 40 递增，先短后长。closed_straight[first] 记录“这个起手方向直走就能封口”，
+    // 避免重复评估。consider_loop_ 返回封口回合，用来限制 U 形侧边长度：
+    // 既不能超过终局，也不能撞上已经知道的更短封口。
+    void search_loops_(Choice& best, double stop_ms) {
+        bool closed_straight[4]{};
+        // 交错检查各个起手，先短后长。优先枚举 L 形与 U 形路线，边长单位仍是回合。
+        for (int a = 1; a < SIDE && a <= remaining_; ++a) {
+            for (int first = 0; first < 4; ++first) {
+                if (elapsed_ms_() >= stop_ms) return;
+                if (closed_straight[first] || first == (my_dir_ ^ 1)) continue;
+                for (int side = first < 2 ? 2 : 0, end = side + 2; side < end; ++side) {
+                    Plan plan;
+                    plan.legs[0] = {first, a};
+                    plan.legs[1] = {side, -1};
+                    plan.count = 2;
+                    const int closed_at = consider_loop_(plan, best);
+                    if (closed_at <= a) { closed_straight[first] = true; break; }
+                    plan.count = 3;
+                    plan.legs[2] = {first ^ 1, -1};
+                    const int max_side = std::min(SIDE - 1, std::min(remaining_ - a - 1, closed_at - a - 1));
+                    for (int b = 1; b <= max_side; ++b) {
+                        if ((b & 7) == 0 && elapsed_ms_() >= stop_ms) return;
+                        plan.legs[1].turns = b;
+                        consider_loop_(plan, best);
+                    }
+                }
+            }
+        }
+    }
+
+    // ================================================================ 随机数（可复现）
+    // xorshift32 伪随机数。固定种子，所以同一局面、同一搜索顺序下结果可复现，便于复盘。
+    int random_below_(int limit) {
+        static uint32_t state = 2463534242u;
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        return static_cast<int>(state % static_cast<uint32_t>(limit));
+    }
+
+    // ================================================================ 绕墙回程（search_detours_）
+    // 动机：规则形状只会走直线，一堵墙就能让整条路线作废。这里先试探 0~2 段直线出门，
+    // 再从落点用 BFS 在真实移动图上找最短回家路，自然就会绕过墙和已有纸带。
+    // 全局数组用 detour_id_ 做“代次戳”，每次 try_detour_ 自增一次，省去清空整张表。
+    // 第一步：重放 plan 的前缀，把经过的外部格标成 detour_blocked_，同时收紧 deadline。
+    // 第二步：BFS。扩展条件：不掉头、不踩墙 / 任何轮廓 / 前缀纸带、到达后仍来得及回家
+    //         （arrival + home_turns < deadline）。rotation 是四个方向的起始偏移，
+    //         让不同尝试以不同顺序探索邻格，增加候选多样性。
+    // 第三步：从找到的第一个己方领地格沿 parent 回溯，倒序得到回程方向，再把连续同向的指令
+    //         压成一段 Leg，追加到 plan 后交给 consider_loop_ 做完整模拟与评分。
+    //         所以绕墙路线的安全性与收益标准和规则圈完全一致。
+    void try_detour_(Plan& plan, Choice& best, int rotation) {
+        ++detour_id_;
+        int cell = my_cell_, heading = my_dir_;
+        int spent = 0, deadline = std::min(remaining_ + 1, old_trail_deadline_);
+        bool outside = !existing_trail_.empty();
+        for (int j = 0; j < plan.count; ++j) {
+            const Leg leg = plan.legs[j];
+            if (leg.direction == (heading ^ 1)) return;
+            for (int i = 0; i < leg.turns; ++i) {
+                const Move step = moves_[cell][leg.direction];
+                if (step.last < 0) return;
+                ++spent;
+                for (int part = 0; part < (step.first == step.last ? 1 : 2); ++part) {
+                    const int k = part == 0 ? step.first : step.last;
+                    if (trail_[k] >= 0 || detour_blocked_[k] == detour_id_) return;
+                    if (owner_[k] == seat_) {
+                        if (outside) return;
+                    } else {
+                        outside = true;
+                        detour_blocked_[k] = detour_id_;
+                        deadline = std::min(deadline, enemy_touch_[k]);
+                    }
+                }
+                cell = step.last;
+            }
+            heading = leg.direction;
+        }
+        if (!outside || spent + home_turns_[cell] >= deadline) return;
+        int begin = 0, end = 0, goal = -1;
+        detour_seen_[cell] = detour_id_;
+        detour_length_[cell] = spent;
+        detour_direction_[cell] = heading;
+        detour_queue_[end++] = cell;
+        while (begin < end && goal < 0) {
+            const int current = detour_queue_[begin++];
+            const int arrival = detour_length_[current] + 1;
+            for (int j = 0; j < 4; ++j) {
+                const int d = (j + rotation) & 3;
+                const Move step = moves_[current][d];
+                if (d == (detour_direction_[current] ^ 1) || step.last < 0) continue;
+                if (detour_seen_[step.last] == detour_id_ || detour_blocked_[step.first] == detour_id_ ||
+                    detour_blocked_[step.last] == detour_id_ || trail_[step.first] >= 0 ||
+                    trail_[step.last] >= 0) continue;
+                if (arrival + home_turns_[step.last] >= deadline ||
+                    (owner_[step.first] == seat_ && owner_[step.last] != seat_)) continue;
+                detour_seen_[step.last] = detour_id_;
+                detour_parent_[step.last] = current;
+                detour_direction_[step.last] = d;
+                detour_length_[step.last] = arrival;
+                if (owner_[step.last] == seat_) { goal = step.last; break; }
+                detour_queue_[end++] = step.last;
+            }
+        }
+        if (goal < 0) return;
+        int length = 0;
+        for (int k = goal; k != cell; k = detour_parent_[k]) detour_back_[length++] = detour_direction_[k];
+        while (length > 0) {
+            const int d = detour_back_[--length];
+            if (plan.count > 0 && plan.legs[plan.count - 1].direction == d) {
+                ++plan.legs[plan.count - 1].turns;
+            } else {
+                if (plan.count == 16) return;
+                plan.legs[plan.count] = {d, 1};
+                ++plan.count;
+            }
+        }
+        if (plan.count > 0) consider_loop_(plan, best);
+    }
+    // 随机生成前缀并调用 try_detour_。i == 0 时不走前缀，直接从当前位置 BFS 回家（纯“绕路收线”）。
+    // 【进阶可调】前缀长度：第一条边 1~10 回合，第二条边 1~12 回合；i % 3 == 0 时只用一条边。
+    void search_detours_(Choice& best) {
+        const int trials = settings_.detour_trials;
+        for (int i = 0; i < trials && elapsed_ms_() < 0.85 * budget_ms_; ++i) {
+            Plan plan;
+            const int first = i % 4;
+            const int side = (first < 2 ? 2 : 0) + random_below_(2);
+            plan.count = i == 0 ? 0 : (i % 3 == 0 ? 1 : 2);
+            plan.legs[0] = {first, 1 + random_below_(10)};
+            plan.legs[1] = {side, 1 + random_below_(12)};
+            try_detour_(plan, best, random_below_(4));
+        }
+    }
