@@ -1,0 +1,7 @@
+seed,seat,layout,turns,result,score,opponent_score,kills,deaths,timeouts,errors,opponent_errors,forfeit,opponent_forfeit,max_ms
+97,0,symmetric,600,win,1384,124,0,0,0,0,0,False,False,3.51
+97,1,symmetric,600,loss,293,1427,1,0,0,0,0,False,False,3.74
+173,0,symmetric,600,win,895,642,1,1,0,0,0,False,False,3.47
+173,1,symmetric,600,loss,543,929,0,0,0,0,0,False,False,3.74
+251,0,symmetric,600,win,1100,302,0,0,0,0,0,False,False,4.44
+251,1,symmetric,600,win,1145,545,0,0,0,0,0,False,False,5.02

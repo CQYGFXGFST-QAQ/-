@@ -1,0 +1,1477 @@
+[
+  {
+    "name": "pressure",
+    "opponent": "original",
+    "train": {
+      "w": 9,
+      "d": 1,
+      "l": 20,
+      "points": 9.5,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1806
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "fourleg",
+    "opponent": "original",
+    "train": {
+      "w": 17,
+      "d": 0,
+      "l": 13,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -467
+    },
+    "confirm": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 477
+    },
+    "promoted": false
+  },
+  {
+    "name": "shelter",
+    "opponent": "original",
+    "train": {
+      "w": 11,
+      "d": 0,
+      "l": 19,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -640
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "intercept",
+    "opponent": "original",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 0
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "invasion",
+    "opponent": "original",
+    "train": {
+      "w": 17,
+      "d": 0,
+      "l": 13,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 1594
+    },
+    "confirm": {
+      "w": 16,
+      "d": 2,
+      "l": 12,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 555
+    },
+    "promoted": false
+  },
+  {
+    "name": "thrift",
+    "opponent": "original",
+    "train": {
+      "w": 16,
+      "d": 0,
+      "l": 14,
+      "points": 16.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 239
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "longloop",
+    "opponent": "original",
+    "train": {
+      "w": 16,
+      "d": 0,
+      "l": 14,
+      "points": 16.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -97
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "approach",
+    "opponent": "original",
+    "train": {
+      "w": 10,
+      "d": 0,
+      "l": 20,
+      "points": 10.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -463
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "reserve",
+    "opponent": "original",
+    "train": {
+      "w": 18,
+      "d": 0,
+      "l": 12,
+      "points": 18.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 716
+    },
+    "confirm": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1544
+    },
+    "promoted": false
+  },
+  {
+    "name": "anchor",
+    "opponent": "original",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 465
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "late",
+    "opponent": "original",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -11
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "border",
+    "opponent": "original",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -937
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "risk2",
+    "opponent": "original",
+    "train": {
+      "w": 11,
+      "d": 0,
+      "l": 19,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -5914
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "risk5",
+    "opponent": "original",
+    "train": {
+      "w": 6,
+      "d": 0,
+      "l": 24,
+      "points": 6.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -3549
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "risk9",
+    "opponent": "original",
+    "train": {
+      "w": 8,
+      "d": 1,
+      "l": 21,
+      "points": 8.5,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2560
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "detour",
+    "opponent": "original",
+    "train": {
+      "w": 16,
+      "d": 0,
+      "l": 14,
+      "points": 16.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -125
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "widedetour",
+    "opponent": "original",
+    "train": {
+      "w": 18,
+      "d": 0,
+      "l": 12,
+      "points": 18.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 1621
+    },
+    "confirm": {
+      "w": 18,
+      "d": 0,
+      "l": 12,
+      "points": 18.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 1642
+    },
+    "promoted": true
+  },
+  {
+    "name": "expansion",
+    "opponent": "widedetour",
+    "train": {
+      "w": 18,
+      "d": 0,
+      "l": 12,
+      "points": 18.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 388
+    },
+    "confirm": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 2036
+    },
+    "promoted": false
+  },
+  {
+    "name": "openrace",
+    "opponent": "widedetour",
+    "train": {
+      "w": 17,
+      "d": 0,
+      "l": 13,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -272
+    },
+    "confirm": {
+      "w": 10,
+      "d": 2,
+      "l": 18,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -201
+    },
+    "promoted": false
+  },
+  {
+    "name": "endguard",
+    "opponent": "widedetour",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1211
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "patience",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 0
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "urgency",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 0
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "fanreturn",
+    "opponent": "widedetour",
+    "train": {
+      "w": 17,
+      "d": 0,
+      "l": 13,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 667
+    },
+    "confirm": {
+      "w": 17,
+      "d": 0,
+      "l": 13,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -291
+    },
+    "promoted": false
+  },
+  {
+    "name": "widefan",
+    "opponent": "widedetour",
+    "train": {
+      "w": 16,
+      "d": 0,
+      "l": 14,
+      "points": 16.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 1039
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "deepdetour",
+    "opponent": "widedetour",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -645
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "twist",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -542
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "growtwist",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 800
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "fanbias",
+    "opponent": "widedetour",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 549
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "wideprefix",
+    "opponent": "widedetour",
+    "train": {
+      "w": 16,
+      "d": 0,
+      "l": 14,
+      "points": 16.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 584
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "staging",
+    "opponent": "widedetour",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1302
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "widestage",
+    "opponent": "widedetour",
+    "train": {
+      "w": 8,
+      "d": 0,
+      "l": 22,
+      "points": 8.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -4872
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "feint3",
+    "opponent": "widedetour",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -323
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "feint7",
+    "opponent": "widedetour",
+    "train": {
+      "w": 11,
+      "d": 0,
+      "l": 19,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -850
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "trade",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 0
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "deny",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 0
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "margin1",
+    "opponent": "widedetour",
+    "train": {
+      "w": 12,
+      "d": 0,
+      "l": 18,
+      "points": 12.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -903
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "margin3",
+    "opponent": "widedetour",
+    "train": {
+      "w": 1,
+      "d": 0,
+      "l": 29,
+      "points": 1.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -5872
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "margin6",
+    "opponent": "widedetour",
+    "train": {
+      "w": 0,
+      "d": 0,
+      "l": 30,
+      "points": 0.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -8887
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "discipline",
+    "opponent": "widedetour",
+    "train": {
+      "w": 9,
+      "d": 0,
+      "l": 21,
+      "points": 9.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -3002
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "sticky",
+    "opponent": "widedetour",
+    "train": {
+      "w": 2,
+      "d": 0,
+      "l": 28,
+      "points": 2.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -5392
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "flexible",
+    "opponent": "widedetour",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -449
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "shortseed",
+    "opponent": "widedetour",
+    "train": {
+      "w": 11,
+      "d": 0,
+      "l": 19,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1085
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "landscape",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -836
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "bankable",
+    "opponent": "widedetour",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 528
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "patrol15",
+    "opponent": "widedetour",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1959
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "patrol23",
+    "opponent": "widedetour",
+    "train": {
+      "w": 11,
+      "d": 0,
+      "l": 19,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -4588
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "patrol10",
+    "opponent": "widedetour",
+    "train": {
+      "w": 11,
+      "d": 0,
+      "l": 19,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2070
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "areaexact",
+    "opponent": "widedetour",
+    "train": {
+      "w": 12,
+      "d": 0,
+      "l": 18,
+      "points": 12.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1059
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "lastbank",
+    "opponent": "widedetour",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -890
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "quadratic",
+    "opponent": "widedetour",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -510
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "rootrate",
+    "opponent": "widedetour",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2346
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "safegrowth",
+    "opponent": "widedetour",
+    "train": {
+      "w": 4,
+      "d": 0,
+      "l": 26,
+      "points": 4.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -12960
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "territoryrate",
+    "opponent": "widedetour",
+    "train": {
+      "w": 5,
+      "d": 0,
+      "l": 25,
+      "points": 5.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -11706
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "boxvalue",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 0
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "boxdefend",
+    "opponent": "widedetour",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 0
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "beam24",
+    "opponent": "widedetour",
+    "train": {
+      "w": 20,
+      "d": 0,
+      "l": 10,
+      "points": 20.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -134
+    },
+    "confirm": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -198
+    },
+    "promoted": false
+  },
+  {
+    "name": "beam48",
+    "opponent": "widedetour",
+    "train": {
+      "w": 11,
+      "d": 0,
+      "l": 19,
+      "points": 11.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1454
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "beam12",
+    "opponent": "widedetour",
+    "train": {
+      "w": 17,
+      "d": 0,
+      "l": 13,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -169
+    },
+    "confirm": {
+      "w": 17,
+      "d": 0,
+      "l": 13,
+      "points": 17.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 1739
+    },
+    "promoted": false
+  },
+  {
+    "name": "beamfar",
+    "opponent": "widedetour",
+    "train": {
+      "w": 18,
+      "d": 0,
+      "l": 12,
+      "points": 18.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 2065
+    },
+    "confirm": {
+      "w": 19,
+      "d": 0,
+      "l": 11,
+      "points": 19.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 2671
+    },
+    "promoted": true
+  },
+  {
+    "name": "directional",
+    "opponent": "beamfar",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1915
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "resurrect",
+    "opponent": "beamfar",
+    "train": {
+      "w": 6,
+      "d": 3,
+      "l": 21,
+      "points": 7.5,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -5934
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_001",
+    "opponent": "beamfar",
+    "train": {
+      "w": 9,
+      "d": 0,
+      "l": 21,
+      "points": 9.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -10087
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_002",
+    "opponent": "beamfar",
+    "train": {
+      "w": 12,
+      "d": 0,
+      "l": 18,
+      "points": 12.0,
+      "errors": 2,
+      "forfeits": 0,
+      "delta": -1741
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_003",
+    "opponent": "beamfar",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2166
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_004",
+    "opponent": "beamfar",
+    "train": {
+      "w": 13,
+      "d": 2,
+      "l": 15,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1713
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_005",
+    "opponent": "beamfar",
+    "train": {
+      "w": 8,
+      "d": 0,
+      "l": 22,
+      "points": 8.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2289
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_006",
+    "opponent": "beamfar",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -5866
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_007",
+    "opponent": "beamfar",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 172
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_008",
+    "opponent": "beamfar",
+    "train": {
+      "w": 16,
+      "d": 0,
+      "l": 14,
+      "points": 16.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 246
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_009",
+    "opponent": "beamfar",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1138
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_010",
+    "opponent": "beamfar",
+    "train": {
+      "w": 10,
+      "d": 0,
+      "l": 20,
+      "points": 10.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -7991
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_011",
+    "opponent": "beamfar",
+    "train": {
+      "w": 12,
+      "d": 0,
+      "l": 18,
+      "points": 12.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2572
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_012",
+    "opponent": "beamfar",
+    "train": {
+      "w": 10,
+      "d": 0,
+      "l": 20,
+      "points": 10.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2458
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_013",
+    "opponent": "beamfar",
+    "train": {
+      "w": 14,
+      "d": 0,
+      "l": 16,
+      "points": 14.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2654
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_014",
+    "opponent": "beamfar",
+    "train": {
+      "w": 10,
+      "d": 0,
+      "l": 20,
+      "points": 10.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -5982
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_015",
+    "opponent": "beamfar",
+    "train": {
+      "w": 10,
+      "d": 0,
+      "l": 20,
+      "points": 10.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -3161
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_016",
+    "opponent": "beamfar",
+    "train": {
+      "w": 12,
+      "d": 0,
+      "l": 18,
+      "points": 12.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -4003
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_017",
+    "opponent": "beamfar",
+    "train": {
+      "w": 12,
+      "d": 0,
+      "l": 18,
+      "points": 12.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -3722
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_018",
+    "opponent": "beamfar",
+    "train": {
+      "w": 16,
+      "d": 0,
+      "l": 14,
+      "points": 16.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2052
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_019",
+    "opponent": "beamfar",
+    "train": {
+      "w": 12,
+      "d": 0,
+      "l": 18,
+      "points": 12.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -76
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_020",
+    "opponent": "beamfar",
+    "train": {
+      "w": 8,
+      "d": 0,
+      "l": 22,
+      "points": 8.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -8370
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_021",
+    "opponent": "beamfar",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -767
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_022",
+    "opponent": "beamfar",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -1199
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_023",
+    "opponent": "beamfar",
+    "train": {
+      "w": 15,
+      "d": 0,
+      "l": 15,
+      "points": 15.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 1428
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_024",
+    "opponent": "beamfar",
+    "train": {
+      "w": 15,
+      "d": 1,
+      "l": 14,
+      "points": 15.5,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": 1558
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_025",
+    "opponent": "beamfar",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -2965
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_026",
+    "opponent": "beamfar",
+    "train": {
+      "w": 10,
+      "d": 0,
+      "l": 20,
+      "points": 10.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -6665
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_027",
+    "opponent": "beamfar",
+    "train": {
+      "w": 4,
+      "d": 0,
+      "l": 26,
+      "points": 4.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -8406
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_028",
+    "opponent": "beamfar",
+    "train": {
+      "w": 9,
+      "d": 0,
+      "l": 21,
+      "points": 9.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -7446
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_029",
+    "opponent": "beamfar",
+    "train": {
+      "w": 12,
+      "d": 1,
+      "l": 17,
+      "points": 12.5,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -831
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_030",
+    "opponent": "beamfar",
+    "train": {
+      "w": 4,
+      "d": 0,
+      "l": 26,
+      "points": 4.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -11647
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_031",
+    "opponent": "beamfar",
+    "train": {
+      "w": 13,
+      "d": 0,
+      "l": 17,
+      "points": 13.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -275
+    },
+    "confirm": null,
+    "promoted": false
+  },
+  {
+    "name": "tune_coarse_032",
+    "opponent": "beamfar",
+    "train": {
+      "w": 7,
+      "d": 0,
+      "l": 23,
+      "points": 7.0,
+      "errors": 0,
+      "forfeits": 0,
+      "delta": -5527
+    },
+    "confirm": null,
+    "promoted": false
+  }
+]

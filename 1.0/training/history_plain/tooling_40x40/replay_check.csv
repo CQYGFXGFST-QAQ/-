@@ -1,0 +1,3 @@
+seed,seat,players,turns,area,best_opponent,all_areas,kills,deaths,p95_ms,max_ms,over_200ms
+853,0,2,600,792,622,792 622,1,1,6.34,29.86,0
+853,1,2,600,759,788,788 759,0,0,6.54,13.95,0

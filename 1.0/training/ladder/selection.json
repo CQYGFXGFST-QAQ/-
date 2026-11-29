@@ -1,0 +1,23 @@
+{
+  "winner": "beamfar",
+  "source_sha256": "1d763c7861b776d1eafd63ea1c51236e2f82ece12937e66be8733e8b83716829",
+  "locked_utc": "2026-11-29T01:37:45.971291+00:00",
+  "finalists": [
+    "original",
+    "widedetour",
+    "beamfar"
+  ],
+  "rule": "ladder champion; points are measured head-to-head scores out of 60",
+  "points": {
+    "original": {
+      "widedetour": 24.0
+    },
+    "widedetour": {
+      "original": 36.0,
+      "beamfar": 23.0
+    },
+    "beamfar": {
+      "widedetour": 37.0
+    }
+  }
+}

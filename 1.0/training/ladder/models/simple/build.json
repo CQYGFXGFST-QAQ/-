@@ -1,0 +1,7 @@
+{
+  "source": "d2f1434c95e58eb3e580038b96862871f7e15a526061d7d362e446d9ed470d83",
+  "exe": "2d9750cdf10e74ce23c7d4a5501273dd5878ed4ed20f7d93ec61a8fa10315991",
+  "baseline": true,
+  "backend": "csc-net-framework",
+  "port": "445588da480cd9e8b27fd7e61ca9ba7afab833242bda5bb0bd1e0ee909fde495"
+}
