@@ -345,3 +345,131 @@
             try_detour_(plan, best, random_below_(4));
         }
     }
+    // ================================================================ 逐层扩展搜索（search_beam_）
+    // 动机：L/U 形和随机折线都只能覆盖一部分形状。这里从当前格出发，每回合向三个合法方向
+    // （不含掉头）扩展所有“不撞墙、不踩任何轮廓、不自交”的路线，每层只保留 rank 最高的
+    // BEAM_WIDTH 条。任何一条路线一旦踩回己方领地（且此前出过门）就视为封口，
+    // 立即交给 consider_loop_ 做泛洪评分。
+    // 剪枝：
+    //   - 还没出门却已走了 4 回合（在自己领地里瞎绕）→ 丢弃；
+    //   - 到达该格后即使立刻回家也来不及（depth + home_turns >= deadline）→ 丢弃；
+    //   - 超过终局剩余回合 → 丢弃；
+    //   - 同一层中，落点与朝向都相同的两条路线只保留 rank 更高的一条。
+    // 【进阶可调】BEAM_WIDTH 是每层保留的路线数，BEAM_DEPTH 是最多向前看的回合数。
+    // 调大能保留更多选择，也会增加耗时和固定数组大小。可单独用宽度 12、24、48 换位对照。
+    // BEAM_POOL 根据宽度和深度自动计算所需空间。两个可调值都应为正整数。
+    // 实测（1.0 原版 30 局换位）：宽度 24、权重 0.60/0.90 时训练 20 胜但复核只有 14 胜；
+    //   改为偏向扫大面积的 1.10/0.15 后，训练 18 胜、复核 19 胜而晋级。宽度 48 反而只有 11 胜。
+    static constexpr int BEAM_WIDTH = 24, BEAM_DEPTH = 30, BEAM_POOL = 1 + 4 * BEAM_WIDTH * BEAM_DEPTH;
+    // 节点池：0 号是根（当前位置）。每个节点记录落点、到达方向、父节点、累计暴露格数、是否已出门、
+    // 累计轨迹价值、有向面积（用于估计扫过的区域大小）、以及目前最紧的 deadline。
+    // 从闭合节点沿父指针倒推整条指令序列，压缩成 Plan，再交给 consider_loop_。
+    void submit_beam_(int node, int last, Choice& best) {
+        int route[BEAM_DEPTH], length = 0;
+        route[length++] = last;
+        while (node > 0) {
+            route[length++] = beam_direction_[node];
+            node = beam_parent_[node];
+        }
+        Plan plan;
+        while (length > 0) {
+            const int d = route[--length];
+            if (plan.count > 0 && plan.legs[plan.count - 1].direction == d) {
+                ++plan.legs[plan.count - 1].turns;
+            } else {
+                if (plan.count >= 16) return;
+                plan.legs[plan.count] = {d, 1};
+                ++plan.count;
+            }
+        }
+        consider_loop_(plan, best);
+    }
+    void search_beam_(Choice& best) {
+        const int start = my_cell_;
+        int current[BEAM_WIDTH], next[BEAM_WIDTH], used = 1, count = 1;
+        double priority[BEAM_WIDTH];
+        current[0] = 0;
+        beam_cell_[0] = start;
+        beam_direction_[0] = my_dir_;
+        beam_outside_[0] = existing_trail_.empty() ? 0 : 1;
+        beam_value_[0] = 0;
+        beam_area_[0] = 0;
+        beam_deadline_[0] = old_trail_deadline_;
+        for (int depth = 1; depth <= std::min(BEAM_DEPTH, remaining_) && count > 0; ++depth) {
+            int kept = 0;
+            for (int i = 0; i < count; ++i) {
+                if ((i & 7) == 0 && elapsed_ms_() >= 0.92 * budget_ms_) return;
+                const int parent = current[i], from = beam_cell_[parent];
+                for (int d = 0; d < 4; ++d) {
+                    if (d == (beam_direction_[parent] ^ 1)) continue;
+                    const Move step = moves_[from][d];
+                    if (step.last < 0 || trail_[step.first] >= 0 || trail_[step.last] >= 0) continue;
+                    // 自交检查：新边的两个格不能与祖先任何一条边的两个格重合。
+                    bool crossed = false;
+                    for (int n = parent; n > 0; n = beam_parent_[n]) {
+                        const Move prior = moves_[beam_cell_[beam_parent_[n]]][beam_direction_[n]];
+                        if (step.first == prior.first || step.first == prior.last ||
+                            step.last == prior.first || step.last == prior.last) { crossed = true; break; }
+                    }
+                    if (crossed) continue;
+                    bool outside = beam_outside_[parent] > 0;
+                    int deadline = beam_deadline_[parent];
+                    double value = beam_value_[parent];
+                    bool closed = false;
+                    for (int part = 0; part < (step.first == step.last ? 1 : 2); ++part) {
+                        const int k = part == 0 ? step.first : step.last;
+                        if (owner_[k] == seat_) {
+                            if (outside) { closed = true; break; }
+                        } else {
+                            outside = true;
+                            deadline = std::min(deadline, enemy_touch_[k]);
+                            value += score_of_cell_(k);
+                        }
+                    }
+                    if (closed) {
+                        if (deadline > depth && owner_[step.last] == seat_) submit_beam_(parent, d, best);
+                        continue;
+                    }
+                    if ((!outside && depth >= 4) || depth + home_turns_[step.last] >= deadline ||
+                        depth + home_turns_[step.last] > remaining_) continue;
+                    // 有向面积的叉积累加：|area| 越大表示路线扫过的区域越大，通常意味着闭合后围住的格越多。
+                    const int area = beam_area_[parent] +
+                                     (from % SIDE - start % SIDE) * (step.last / SIDE - from / SIDE) -
+                                     (from / SIDE - start / SIDE) * (step.last % SIDE - from % SIDE);
+                    // 【进阶可调】排序分 = 轨迹价值 + 1.10 × |面积| - 0.15 × 回家距离 + 0.02 × min(30, 剩余安全余量)。
+                    // 面积权重高、回家惩罚低 → 敢于画大圈；反之会收缩成贴身小圈。余量项只作轻微的平安偏好。
+                    const double rank = value + 1.10 * std::abs(area) - 0.15 * home_turns_[step.last] +
+                                        0.02 * std::min(30, deadline - depth);
+                    // 下一层的桶按 rank 降序插入；落点 + 朝向相同的节点只留 rank 更高者。
+                    int pos = kept;
+                    for (int j = 0; j < kept; ++j) {
+                        if (beam_cell_[next[j]] == step.last && beam_direction_[next[j]] == d) { pos = j; break; }
+                    }
+                    if (pos < kept && priority[pos] >= rank) continue;
+                    if (pos == kept && kept == BEAM_WIDTH) {
+                        pos = kept - 1;
+                        if (priority[pos] >= rank) continue;
+                    } else if (pos == kept) {
+                        ++kept;
+                    }
+                    const int id = used++;
+                    beam_cell_[id] = step.last;
+                    beam_parent_[id] = parent;
+                    beam_direction_[id] = d;
+                    beam_area_[id] = area;
+                    beam_value_[id] = value;
+                    beam_deadline_[id] = deadline;
+                    beam_outside_[id] = outside ? 1 : 0;
+                    while (pos > 0 && priority[pos - 1] < rank) {
+                        next[pos] = next[pos - 1];
+                        priority[pos] = priority[pos - 1];
+                        --pos;
+                    }
+                    next[pos] = id;
+                    priority[pos] = rank;
+                }
+            }
+            for (int j = 0; j < kept; ++j) current[j] = next[j];
+            count = kept;
+        }
+    }
