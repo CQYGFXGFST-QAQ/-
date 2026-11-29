@@ -453,3 +453,116 @@ private:
         const long long op_score = f1_ + d_face_opp - (e1_ + d_edge_opp) / 3;
         return static_cast<int>(me_score - op_score);
     }
+    // 闭合会得到的格：自己的全部轮廓格 + 被围住的格（不含基板缺陷和敌方校准区）。
+    // 与 1.0 enclosedGain 的泛洪定义一致：以“己方领地 + 己方轮廓 + 墙”为墙，从棋盘四边泛洪，
+    // 到不了的格子全部算被围住。
+    void fill_cells_(std::vector<int>& out) {
+        const int s = seat_;
+        std::fill(fill_seen_.begin(), fill_seen_.end(), false);
+        int head = 0, tail = 0;
+        for (int k = 0; k < CELLS; ++k) {
+            if (owner_[k] == s || trail_[k] == s) continue;
+            const int x = k % SIDE, y = k / SIDE;
+            if (x == 0 || y == 0 || x == SIDE - 1 || y == SIDE - 1) {
+                fill_seen_[k] = true;
+                fill_queue_[tail++] = k;
+            }
+        }
+        while (head < tail) {
+            const int k = fill_queue_[head++];
+            const int cx = k % SIDE, cy = k / SIDE;
+            if (cy > 0) {
+                const int nk = k - SIDE;
+                if (!fill_seen_[nk] && owner_[nk] != s && trail_[nk] != s) { fill_seen_[nk] = true; fill_queue_[tail++] = nk; }
+            }
+            if (cy < SIDE - 1) {
+                const int nk = k + SIDE;
+                if (!fill_seen_[nk] && owner_[nk] != s && trail_[nk] != s) { fill_seen_[nk] = true; fill_queue_[tail++] = nk; }
+            }
+            if (cx > 0) {
+                const int nk = k - 1;
+                if (!fill_seen_[nk] && owner_[nk] != s && trail_[nk] != s) { fill_seen_[nk] = true; fill_queue_[tail++] = nk; }
+            }
+            if (cx < SIDE - 1) {
+                const int nk = k + 1;
+                if (!fill_seen_[nk] && owner_[nk] != s && trail_[nk] != s) { fill_seen_[nk] = true; fill_queue_[tail++] = nk; }
+            }
+        }
+        out.clear();
+        for (int k = 0; k < CELLS; ++k) {
+            if (owner_[k] == s) continue;          // 本来就是我方
+            if (protected_[k] >= 0) continue;      // 校准区不可夺
+            if (terrain_[k] == Wall) continue;     // 缺陷格
+            if (trail_[k] == s || !fill_seen_[k]) out.push_back(k);
+        }
+    }
+    // 假设 cells 都变成我方轮廓，然后“立刻闭合”能圈到多少价值：
+    // 临时把这些格子标成自己的轮廓 -> 调 fill_cells_ -> 再恢复原状（不能污染真实局面）。
+    // 返回 (gain, steal, got)：gain 新圈进格子的总分值；steal 其中原本属于对手的分值。
+    void closure_gain_(const std::vector<int>& cells, int& gain, int& steal, std::vector<int>& got) {
+        std::vector<std::pair<int, int>> saved;
+        saved.reserve(cells.size());
+        for (int k : cells) {
+            saved.emplace_back(k, trail_[k]);
+            trail_[k] = seat_;
+        }
+        fill_cells_(got);
+        for (const auto& p : saved) trail_[p.first] = p.second;
+        gain = 0;
+        steal = 0;
+        for (int k : got) {
+            if (owner_[k] == seat_ || protected_[k] >= 0) continue;
+            const int v = terrain_[k] == Triple ? 3 : 1;
+            gain += v;
+            if (owner_[k] == opponent_) steal += v;
+        }
+    }
+
+    // ================================================================ 路线表示、模拟与统一评分
+    // 按真实移动规则逐回合模拟一条 Plan，直到它封口（回到己方领地）或失败。
+    // 失败包括：掉头、撞墙、踩到任何轮廓（含自己的）、自交、封口当回合又出门。
+    // 成功时填充 loop.turns / landing / deadline / new_trail。所有搜索函数最后都调用它，保证规则一致。
+    bool simulate_loop_(const Plan& plan, Loop& loop) {
+        if (++simulation_id_ == 0) {
+            std::fill(visited_stamp_, visited_stamp_ + CELLS, 0u);
+            ++simulation_id_;
+        }
+        int cell = my_cell_, heading = my_dir_;
+        bool outside = !existing_trail_.empty();
+        loop.turns = 0;
+        loop.deadline = old_trail_deadline_;
+        loop.new_trail.clear();
+        for (int j = 0; j < plan.count; ++j) {
+            const Leg leg = plan.legs[j];
+            if (leg.direction == (heading ^ 1)) return false;
+            const int limit = leg.turns < 0 ? SIDE : leg.turns;
+            for (int i = 0; i < limit; ++i) {
+                const Move move = moves_[cell][leg.direction];
+                if (move.last < 0) return false;
+                ++loop.turns;
+                const int path[2] = {move.first, move.last};
+                const int length = move.first == move.last ? 1 : 2;
+                for (int part = 0; part < length; ++part) {
+                    const int k = path[part];
+                    // 踩敌带会引起复活，交由进攻搜索处理；这里单独评价纯圈地。
+                    if (trail_[k] >= 0 || visited_stamp_[k] == simulation_id_) return false;
+                    if (owner_[k] == seat_) {
+                        if (outside) {
+                            // 第一小步已封口、第二步又出门，会形成新轨迹，单圈模型跳过。
+                            if (owner_[move.last] != seat_ || trail_[move.last] >= 0) return false;
+                            loop.landing = move.last;
+                            return true;
+                        }
+                    } else {
+                        outside = true;
+                        visited_stamp_[k] = simulation_id_;
+                        loop.new_trail.push_back(k);
+                        loop.deadline = std::min(loop.deadline, enemy_touch_[k]);
+                    }
+                }
+                cell = move.last;
+            }
+            heading = leg.direction;
+        }
+        return false;
+    }
