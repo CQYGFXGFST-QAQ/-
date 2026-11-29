@@ -110,3 +110,103 @@
         }
         return true;
     }
+    // 评估一个候选切点。tree 是按起手方向建立的 BFS 树，from 是切点前一格，direction 是切入方向。
+    // cut_turn = 走到切点需要的回合数（含本回合）。流程：
+    //   1. 可行性：必须赶在对手封口前（cut_turn <= enemy_home_turn_），且不能让对手先切到己方旧带。
+    //      若恰好同回合，只有第一小步就踩到敌带才算成功（对手可能已在第一小步封口）。
+    //   2. 估值：【进阶可调】6.0 + 1.5 × 对手轮廓长度。与当前最佳 rate 比较，不够好就直接放弃，省下返程 BFS。
+    //   3. 重放去程：把路径每一格画成 blocked；任何暴露格被对手在 cut_turn 之前碰到则放弃。
+    //   4. find_escape_ 找返程，失败则放弃。
+    //   5. 评分：【进阶可调】value / (cut_turn + 2.0 + 0.35 × 返程长度)。只有 cut_turn == 1（本回合就切）时保存返程指令。
+    void consider_cut_(const SearchNode* tree, int from, int direction, int first_direction,
+                       Choice& best, double stop_ms) {
+        const int cut_turn = tree[from].turns + 1;
+        if (cut_turn > enemy_home_turn_ || cut_turn > remaining_ || old_trail_deadline_ <= cut_turn) return;
+        // 同回合的第二小步才切到时，对方可能已在第一小步封口。
+        if (cut_turn == enemy_home_turn_ && trail_[moves_[from][direction].first] != opponent_) return;
+        // 【进阶可调】切带基础估值是 6.0，对手每多一格轮廓再加 1.5。
+        // 已找到安全切点却总是选择圈地时，可单独上调基础值。只想多追长轮廓时，上调每格加值。
+        const double value = 6.0 + 1.5 * opp_trail_len_;
+        if (value / (cut_turn + 2.0) <= best.rate) return;
+        std::vector<int> path{direction};
+        for (int k = from; k != my_cell_; k = tree[k].parent) path.push_back(tree[k].direction);
+        std::reverse(path.begin(), path.end());
+        bool blocked[CELLS]{};
+        int exposed_until = UNREACHABLE;
+        for (int k : existing_trail_) {
+            blocked[k] = true;
+            exposed_until = std::min(exposed_until, cut_turn + respawn_touch_[k]);
+        }
+        int cell = my_cell_;
+        bool outside = !existing_trail_.empty();
+        for (size_t action = 0; action < path.size(); ++action) {
+            const int d = path[action];
+            const Move step = moves_[cell][d];
+            const int parts[2] = {step.first, step.last};
+            for (int i = 0; i < (step.first == step.last ? 1 : 2); ++i) {
+                const int k = parts[i];
+                if (blocked[k]) return;
+                if (owner_[k] == seat_) {
+                    // 保守地只考虑一次出击。回家封口后再次出门的路径留给下一回合再规划。
+                    if (outside && (action + 1 != path.size() || owner_[step.last] != seat_)) return;
+                } else {
+                    if (enemy_touch_[k] <= cut_turn) return;
+                    outside = blocked[k] = true;
+                    exposed_until = std::min(exposed_until, cut_turn + respawn_touch_[k]);
+                }
+            }
+            cell = step.last;
+        }
+        std::vector<int> escape;
+        if (!find_escape_(cell, direction, blocked, cut_turn, exposed_until, escape, stop_ms)) return;
+        // 【进阶可调】返程每多一回合，分母增加 0.35。上调会更偏爱切完能很快回家的路线。
+        const double rate = value / (cut_turn + 2.0 + 0.35 * static_cast<int>(escape.size()));
+        if (rate > best.rate) {
+            best.rate = rate;
+            best.direction = first_direction;
+            best.loop.count = 0;
+            best.escape.clear();
+            if (cut_turn == 1) best.escape = escape;
+        }
+    }
+    // 主动切带搜索。对手没有轮廓时直接返回。
+    // 对每个合法起手方向做一次 BFS（每个起手最多评估 cut_targets 个切点）。树上不允许掉头、
+    // 不允许踩自己纸带、不允许回家封口后再次出门。碰到敌带格的边交给 consider_cut_ 评估。
+    // stop_ms 限制总耗时（choose_move_ 给 25% 预算）。
+    void search_cuts_(Choice& best, double stop_ms) {
+        if (opp_trail_len_ == 0) return;
+        const int start = my_cell_;
+        // 分起手建立搜索树，同一敌带可从不同方向切入。碰到的第一个敌带格就会触发切带。
+        for (int first = 0; first < 4 && elapsed_ms_() < stop_ms; ++first) {
+            if (first == (my_dir_ ^ 1)) continue;
+            SearchNode tree[CELLS];
+            bool seen[CELLS]{};
+            int queue_[CELLS], begin = 0, end = 0, checked = 0;
+            tree[start] = {start, my_dir_, 0, !existing_trail_.empty()};
+            seen[start] = true;
+            queue_[end++] = start;
+            while (begin < end && checked < settings_.cut_targets) {
+                if ((begin & 31) == 0 && elapsed_ms_() >= stop_ms) return;
+                const int cell = queue_[begin++];
+                for (int d = 0; d < 4; ++d) {
+                    if ((cell == start && d != first) || d == (tree[cell].direction ^ 1)) continue;
+                    const Move step = moves_[cell][d];
+                    if (hits_own_trail_(step)) continue;
+                    const int turns = tree[cell].turns + 1;
+                    if (turns > enemy_home_turn_ || turns > remaining_) continue;
+                    if (trail_[step.first] == opponent_ || trail_[step.last] == opponent_) {
+                        consider_cut_(tree, cell, d, first, best, stop_ms);
+                        ++checked;
+                        continue;
+                    }
+                    if (seen[step.last]) continue;
+                    const bool left = tree[cell].outside || owner_[step.first] != seat_;
+                    if ((tree[cell].outside && owner_[step.first] == seat_) ||
+                        (left && owner_[step.last] == seat_)) continue;
+                    seen[step.last] = true;
+                    tree[step.last] = {cell, d, turns, left || owner_[step.last] != seat_};
+                    queue_[end++] = step.last;
+                }
+            }
+        }
+    }
