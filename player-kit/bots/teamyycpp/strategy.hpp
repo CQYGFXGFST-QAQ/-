@@ -179,3 +179,113 @@ public:
         return std::string(1, DIRECTIONS_[d]);
     }
 
+private:
+    // ================================================================ 局面刷新（代替 1.0 的读盘）
+    // 【运行时数据】owner/trail 两层由裁判每回合给出：'.' 无主/无轮廓，'0'/'1' 归属方。
+    // 这里搬进一维工作数组，避免在搜索里反复拼接二维字符串。
+    void refresh_(const bot_sdk::TurnState& state) {
+        turn_number_ = state.turn;
+        remaining_ = max_turns_ - turn_number_;
+        for (int k = 0; k < CELLS; ++k) {
+            const char oc = state.owner[k / SIDE][k % SIDE];
+            const char tc = state.contour[k / SIDE][k % SIDE];
+            owner_[k] = oc == '.' ? -1 : (oc - '0');
+            trail_[k] = tc == '.' ? -1 : (tc - '0');
+        }
+        const auto& me = state.beams[seat_];
+        const auto& op = state.beams[opponent_];
+        my_cell_ = me.y * SIDE + me.x;
+        my_dir_ = dir_index_(me.dir);
+        // 【移植差异】1.0 的 P 行直接给 deaths 计数；真实 SDK 只给 alive / restart_in。
+        // 用“停机→存活”的一次跳变累计死亡次数：续行判断要求期间没有阵亡。
+        if (!me.alive) {
+            if (!dead_) { ++deaths_; dead_ = true; }
+        } else {
+            dead_ = false;
+        }
+        my_deaths_ = deaths_;
+        opp_cell_ = op.y * SIDE + op.x;
+        opp_dir_ = dir_index_(op.dir);
+        opp_alive_ = op.alive;
+        opp_restart_ = op.restart_in;
+        // 对手当前轮廓长度（切带估值 6 + 1.5 × 长度的输入）。
+        opp_trail_len_ = 0;
+        for (int k = 0; k < CELLS; ++k)
+            if (trail_[k] == opponent_) ++opp_trail_len_;
+        score_baseline_();
+    }
+
+    static int dir_index_(char d) {
+        return d == 'U' ? 0 : (d == 'D' ? 1 : (d == 'L' ? 2 : 3));
+    }
+
+    // ================================================================ 移动图
+    // 一条指令是一回合。first 是第一个经过的格，last 是回合终点。
+    // 【移植差异】真实引擎的加速由“当前格”决定（map.move_steps）；1.0 由“进入的格子”决定。
+    // 两者都表现为“本回合最多两格”，但判定位置不同，这里按真实规则构建。
+    // last == -1 表示会撞墙或越界。first 仍可能有效，因为撞墙前已经经过它。
+    int neighbor_(int cell, int direction) const {
+        const int x = cell % SIDE + DX_[direction], y = cell / SIDE + DY_[direction];
+        return x >= 0 && x < SIDE && y >= 0 && y < SIDE ? y * SIDE + x : -1;
+    }
+    // 把地形编译成移动表：撞墙 / 越界 → first = -1；当前格为加速格 → last 是再走一格后的落点。
+    // 同时建立反向边表 preds_，供 home_turns_ 从“领地”反向 BFS 到每个格子。
+    void build_movement_() {
+        for (int cell = 0; cell < CELLS; ++cell) {
+            for (int d = 0; d < 4; ++d) {
+                int first = neighbor_(cell, d);
+                if (terrain_[cell] == Wall || first < 0 || terrain_[first] == Wall) first = -1;
+                int last = first;
+                if (first >= 0 && init_.map.move_steps(cell % SIDE, cell / SIDE) == 2) {
+                    last = neighbor_(first, d);
+                    if (last >= 0 && terrain_[last] == Wall) last = -1;
+                }
+                moves_[cell][d] = {first, last};
+                if (last >= 0) preds_[last].push_back({cell, d});
+            }
+        }
+    }
+
+    // ================================================================ 计时
+    // turn_start_ 在 act() 进入时置位，所以 budget_ms_ 从“收到回合状态”开始算，
+    // 不包含上一回合的输出时间。elapsed_ms_() 在所有搜索循环里被周期性检查，
+    // 一旦超预算立即返回当前最佳。预算主要防止在极端局面下搜索失控，而非常态约束
+    // （实测普通回合 ~13 ms，离 156 ms 预算很远）。
+    double elapsed_ms_() const {
+        return std::chrono::duration<double, std::milli>(Clock::now() - turn_start_).count();
+    }
+
+    // ================================================================ 距离与威胁
+    // 这两种距离都以“指令回合”为单位。对手可以在加速途中切带，不必停在目标格。
+    // 【运行时数据】每回合由 prepare_distances_ 刷新，搜索过程中只读。
+    //   enemy_touch_ ：从对手当前头部出发，最早几回合可以碰到每个格子。
+    //   home_turns_  ：从各格到任一己方领地的最短回合数，绕开已有纸带。
+    //   enemy_home_turn_  ：对手最早能封口的回合数，主动切带通常要在此之前完成。
+    //   old_trail_deadline_：对手最快能切到己方任意一格现有纸带的时间。
+    //   existing_trail_    ：本回合开始时己方已经画在外面的全部纸带格。
+    // compute_touch_：以 start 为源点做 BFS，边是 moves_（含加速），得到“第 t 回合能碰到哪些格”。
+    // touch 同时记录加速的中间格，所以对手即使只是路过也能切到。initial_direction >= 0 时，
+    // 第一步不能掉头（掉头会被裁判视为无效并沿用原方向）。这是对手“最早可能到达”的下界估计，
+    // 不考虑对手会不会真的这么走，因此是保守的。
+    void compute_touch_(int start, int initial_direction, int* touch) {
+        int arrival[CELLS], queue_[CELLS], begin = 0, end = 0;
+        std::fill(arrival, arrival + CELLS, UNREACHABLE);
+        std::fill(touch, touch + CELLS, UNREACHABLE);
+        arrival[start] = touch[start] = 0;
+        queue_[end++] = start;
+        while (begin < end) {
+            const int cell = queue_[begin++], t = arrival[cell] + 1;
+            for (int d = 0; d < 4; ++d) {
+                if (cell == start && initial_direction >= 0 && d == (initial_direction ^ 1)) continue;
+                const Move step = moves_[cell][d];
+                if (step.first < 0) continue;
+                touch[step.first] = std::min(touch[step.first], t);
+                if (step.last < 0) continue;
+                touch[step.last] = std::min(touch[step.last], t);
+                if (arrival[step.last] == UNREACHABLE) {
+                    arrival[step.last] = t;
+                    queue_[end++] = step.last;
+                }
+            }
+        }
+    }
